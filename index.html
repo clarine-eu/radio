@@ -129,13 +129,15 @@ const C=[
  ]},
  {k:'de',n:'Duitsland',nets:[
   {n:'Deutschlandradio',a:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/high/aac/stream.aac',m:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/128/mp3/stream.mp3',G:[
-   {g:'Deutschlandfunk',c:'#1f5fa8',s:[['1','Deutschlandfunk'],['2','Kultur','Deutschlandfunk Kultur'],['3','Nova','Deutschlandfunk Nova']]}]}
+   {g:'Deutschlandfunk',c:'#1f5fa8',s:[['1','Deutschlandfunk'],['2','Kultur','Deutschlandfunk Kultur'],['3','Nova','Deutschlandfunk Nova']]}]},
+  {n:'WDR',m:'https://wdr-{id}-live.icecastssl.wdr.de/wdr/{id}/live/mp3/128/stream.mp3',G:[
+   {g:'WDR',c:'#0a5aa6',s:[['1live','1LIVE','1LIVE (WDR)',1],['wdr2','WDR 2',null,1,'https://wdr-wdr2-rheinruhr.icecastssl.wdr.de/wdr/wdr2/rheinruhr/mp3/128/stream.mp3'],['wdr3','WDR 3',null,1,'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3'],['wdr4','WDR 4',null,1],['wdr5','WDR 5',null,1]]}]}
  ]},
  {k:'xx',n:'Overige',nets:[]}
 ];
 const ALL=[];
-C.forEach(L=>L.nets.forEach(N=>N.G.forEach(g=>g.s.forEach(([id,label,full,mp3only])=>ALL.push({
-  key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:g.a||N.a,m:g.m||N.m})))));
+C.forEach(L=>L.nets.forEach(N=>N.G.forEach(g=>g.s.forEach(([id,label,full,mp3only,mu])=>ALL.push({
+  key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:g.a||N.a,m:mu||g.m||N.m})))));
 
 const $=id=>document.getElementById(id);
 const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt');
