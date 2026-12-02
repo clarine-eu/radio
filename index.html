@@ -46,8 +46,17 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tools button{flex:1;border:0;background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;font:500 14px/1 inherit}
 .nav{display:flex;flex-direction:column;gap:6px}
 .nav button{width:40px;height:28px;border:0;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+.tabs{display:flex;gap:6px;padding:8px 18px 2px}
+.tab{position:relative;flex:1;min-width:0;border:0;background:var(--card);color:var(--dim);border-radius:12px;padding:9px 2px 7px;font:600 11px/1.2 inherit;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tab svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.tab svg.globe{box-shadow:none}
+.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab.on{background:var(--line);color:var(--ink)}
+.tab.has::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.net{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0;padding:20px 18px 0;opacity:.75}
+.empty{padding:40px 18px;text-align:center;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
-@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}section,header{max-width:900px;margin:0 auto}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}section,header,.tabs,.net,.empty{max-width:900px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -57,6 +66,7 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
     <button id="f-aac">AAC</button><button id="f-mp3">MP3</button>
   </div>
 </header>
+<nav class="tabs" id="tabs" aria-label="Land"></nav>
 <main id="list"></main>
 
 <div class="bar">
@@ -72,18 +82,51 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 
 <script>
 {
-const B='https://icecast.vrtcdn.be/';
-const G=[
- {g:'Radio 1',c:'#2f6bf2',s:[['radio1','Radio 1'],['radio1_classics','Classics','Radio 1 Classics']]},
- {g:'Radio 2',c:'#ef7300',s:[['ra2ant','Antwerpen','Radio 2 Antwerpen'],['ra2lim','Limburg','Radio 2 Limburg'],['ra2ovl','Oost-Vlaanderen','Radio 2 Oost-Vlaanderen'],['ra2vlb','Vlaams-Brabant','Radio 2 Vlaams-Brabant'],['ra2wvl','West-Vlaanderen','Radio 2 West-Vlaanderen'],['radio2_relax','Relax','Radio 2 Relax'],['radiobene','Radio Bene']]},
- {g:'Klara',c:'#8a2f63',s:[['klara','Klara'],['klaracontinuo','Continuo','Klara Continuo']]},
- {g:'Studio Brussel',c:'#e02a2a',s:[['stubru','Studio Brussel'],['stubru_tijdloze','De Tijdloze'],['stubru_bruut','Bruut','StuBru Bruut'],['stubru_dejarennul','De Jaren Nul','StuBru De Jaren Nul'],['stubru_tgs','Vuurland','StuBru Vuurland'],['stubru_untz','UNTZ','StuBru UNTZ']]},
- {g:'MNM',c:'#c4168a',s:[['mnm','MNM'],['mnm_hits','MNM Hits']]},
- {g:'Ketnet',c:'#1f9d55',s:[['ketnetradio','Ketnet Hits']]},
- {g:'VRT NWS',c:'#5b6270',s:[['vrtnws','VRT NWS',null,1]]}
+const FL={
+ be:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#111"/><rect x="1" width="1" height="2" fill="#FDDA24"/><rect x="2" width="1" height="2" fill="#EF3340"/></svg>',
+ nl:'<svg viewBox="0 0 3 2"><rect width="3" height=".67" fill="#AE1C28"/><rect y=".66" width="3" height=".68" fill="#fff"/><rect y="1.33" width="3" height=".67" fill="#21468B"/></svg>',
+ fr:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
+ de:'<svg viewBox="0 0 3 2"><rect width="3" height=".67" fill="#111"/><rect y=".66" width="3" height=".68" fill="#DD0000"/><rect y="1.33" width="3" height=".67" fill="#FFCE00"/></svg>',
+ xx:'<svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>'
+};
+const DPG='https://streams.radio.dpgmedia.cloud/redirect/';
+const RF='https://icecast.radiofrance.fr/';
+// Per land: omroepen (net) met URL-sjablonen voor AAC (a) en MP3 (m); {id} wordt vervangen.
+// Zender: [id, knoplabel, volledige naam, alleen-MP3]
+const C=[
+ {k:'be',n:'België',nets:[
+  {n:'VRT',a:'https://icecast.vrtcdn.be/{id}.aac',m:'https://icecast.vrtcdn.be/{id}-high.mp3',G:[
+   {g:'Radio 1',c:'#2f6bf2',s:[['radio1','Radio 1'],['radio1_classics','Classics','Radio 1 Classics']]},
+   {g:'Radio 2',c:'#ef7300',s:[['ra2ant','Antwerpen','Radio 2 Antwerpen'],['ra2lim','Limburg','Radio 2 Limburg'],['ra2ovl','Oost-Vlaanderen','Radio 2 Oost-Vlaanderen'],['ra2vlb','Vlaams-Brabant','Radio 2 Vlaams-Brabant'],['ra2wvl','West-Vlaanderen','Radio 2 West-Vlaanderen'],['radio2_relax','Relax','Radio 2 Relax'],['radiobene','Radio Bene']]},
+   {g:'Klara',c:'#8a2f63',s:[['klara','Klara'],['klaracontinuo','Continuo','Klara Continuo']]},
+   {g:'Studio Brussel',c:'#e02a2a',s:[['stubru','Studio Brussel'],['stubru_tijdloze','De Tijdloze'],['stubru_bruut','Bruut','StuBru Bruut'],['stubru_dejarennul','De Jaren Nul','StuBru De Jaren Nul'],['stubru_tgs','Vuurland','StuBru Vuurland'],['stubru_untz','UNTZ','StuBru UNTZ']]},
+   {g:'MNM',c:'#c4168a',s:[['mnm','MNM'],['mnm_hits','MNM Hits']]},
+   {g:'Ketnet',c:'#1f9d55',s:[['ketnetradio','Ketnet Hits']]},
+   {g:'VRT NWS',c:'#5b6270',s:[['vrtnws','VRT NWS',null,1]]}]},
+  {n:'DPG Media',a:DPG+'{id}/aac',m:DPG+'{id}/mp3',G:[
+   {g:'Qmusic',c:'#d4001a',s:[['qmusic_be','Qmusic'],['foute_radio_be','Foute Radio','Q-Foute Radio'],['qbe_allstars','Allstars','Q-Allstars']]},
+   {g:'Joe',c:'#0090d0',s:[['joe_fm','Joe'],['joe_80s_90s',"80's & 90's","Joe 80's & 90's"],['joe_gold','Gold','Joe Gold'],['joe_easy','Easy','Joe Easy'],['joe_lage_landen','Lage Landen','Joe Lage Landen'],['top2000','Top 2000','Joe Top 2000']]},
+   {g:'Willy',c:'#b8860b',s:[['willy_be','Willy'],['willy_be_class_x','Class X','Willy Class X']]}]}
+ ]},
+ {k:'nl',n:'Nederland',nets:[
+  {n:'NPO',a:'https://icecast.omroep.nl/{id}-bb-aac',m:'https://icecast.omroep.nl/{id}-bb-mp3',G:[
+   {g:'NPO',c:'#ff6d00',s:[['radio1','Radio 1','NPO Radio 1'],['radio2','Radio 2','NPO Radio 2'],['3fm','3FM','NPO 3FM'],['radio4','Klassiek','NPO Klassiek'],['radio5','Radio 5','NPO Radio 5']]}]}
+ ]},
+ {k:'fr',n:'Frankrijk',nets:[
+  {n:'Radio France',a:RF+'{id}-hifi.aac',m:RF+'{id}-midfi.mp3',G:[
+   {g:'Info & cultuur',c:'#d8232a',s:[['franceinter','France Inter'],['franceinfo','franceinfo'],['franceculture','France Culture'],['francemusique','France Musique']]},
+   {g:'FIP',c:'#e2007a',s:[['fip','FIP'],['fiprock','Rock','FIP Rock'],['fipjazz','Jazz','FIP Jazz'],['fipgroove','Groove','FIP Groove'],['fippop','Pop','FIP Pop'],['fipnouveautes','Nouveautés','FIP Nouveautés']]},
+   {g:"Mouv'",c:'#5b2d90',s:[['mouv',"Mouv'"]]}]}
+ ]},
+ {k:'de',n:'Duitsland',nets:[
+  {n:'Deutschlandradio',a:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/high/aac/stream.aac',m:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/128/mp3/stream.mp3',G:[
+   {g:'Deutschlandfunk',c:'#1f5fa8',s:[['1','Deutschlandfunk'],['2','Kultur','Deutschlandfunk Kultur'],['3','Nova','Deutschlandfunk Nova']]}]}
+ ]},
+ {k:'xx',n:'Overige',nets:[]}
 ];
 const ALL=[];
-G.forEach(g=>g.s.forEach(([id,label,full,mp3only])=>ALL.push({id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g})));
+C.forEach(L=>L.nets.forEach(N=>N.G.forEach(g=>g.s.forEach(([id,label,full,mp3only])=>ALL.push({
+  key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:N.a,m:N.m})))));
 
 const $=id=>document.getElementById(id);
 const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt');
@@ -93,17 +136,27 @@ const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a
  load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>'};
 
 let fmt=store.get('fmt')==='mp3'?'mp3':'aac';
-let cur=ALL.find(s=>s.id===store.get('st'))||null;
+let sk=store.get('st');if(sk&&sk.indexOf(':')<0)sk='be:'+sk; // oude opslag: alleen VRT-id
+let cur=ALL.find(s=>s.key===sk)||null;
+let tab=cur?cur.k:(C.some(L=>L.k===store.get('tab'))?store.get('tab'):'be');
 let used=null,fellBack=false,wantPlay=false,sleepT=null,sleepEnd=0,sleepTick=null;
 
-$('list').innerHTML=G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
-  g.s.map(([id,label,full,mp3])=>`<button class="st" data-id="${id}">${label}${mp3?'<small>alleen MP3</small>':''}</button>`).join('')
-}</div></section>`).join('');
+$('tabs').innerHTML=C.map(L=>`<button class="tab" data-tab="${L.k}" aria-label="${L.n}">${FL[L.k]}<span>${L.n}</span></button>`).join('');
+function render(){
+  const L=C.find(x=>x.k===tab);
+  $('list').innerHTML=L.nets.length?L.nets.map(N=>(L.nets.length>1?`<h3 class="net">${N.n}</h3>`:'')+N.G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
+    g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}${mp3?'<small>alleen MP3</small>':''}</button>`).join('')
+  }</div></section>`).join('')).join(''):'<p class="empty">Nog geen zenders hier.</p>';
+}
+render();
 
-const url=(s,f)=>B+s.id+((f==='aac'&&!s.mp3only)?'.aac':'-high.mp3');
+const url=(s,f)=>((f==='aac'&&!s.mp3only)?s.a:s.m).split('{id}').join(s.id);
 
+let last='idle';
 function ui(state){
-  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.id===cur.id));
+  last=state=state||'idle';
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.k===cur.key));
+  document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.classList.toggle('has',!!cur&&cur.k===b.dataset.tab&&b.dataset.tab!==tab)});
   $('f-aac').classList.toggle('on',fmt==='aac');$('f-mp3').classList.toggle('on',fmt==='mp3');
   pp.disabled=!cur;
   if(cur){document.querySelector('.bar').style.setProperty('--c',cur.c);nm.textContent=cur.full}
@@ -118,7 +171,7 @@ function ui(state){
 
 function meta(){
   if(!('mediaSession' in navigator)||!cur)return;
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.full,artist:'VRT · live',album:cur.g,
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.full,artist:cur.net+' · live',album:cur.g,
     artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
 }
 
@@ -137,17 +190,24 @@ function stop(){
   ui('idle');
 }
 function pick(s){
-  cur=s;fellBack=false;store.set('st',s.id);start();
+  cur=s;fellBack=false;store.set('st',s.key);
+  if(s.k!==tab){tab=s.k;store.set('tab',tab);render()}
+  start();
 }
 function step(d){
-  const i=cur?ALL.indexOf(cur):-1;
-  pick(ALL[(i+d+ALL.length)%ALL.length]);
+  const L=ALL.filter(s=>s.k===(cur?cur.k:tab));if(!L.length)return;
+  const i=cur?L.indexOf(cur):-1;
+  pick(L[(i+d+L.length)%L.length]);
 }
 
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.st');if(!b)return;
-  const s=ALL.find(x=>x.id===b.dataset.id);
+  const s=ALL.find(x=>x.key===b.dataset.k);
   if(cur===s&&wantPlay)stop();else pick(s);
+});
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(!b||b.dataset.tab===tab)return;
+  tab=b.dataset.tab;store.set('tab',tab);render();ui(last);
 });
 pp.addEventListener('click',()=>{wantPlay?stop():(fellBack=false,start())});
 $('prev').addEventListener('click',()=>step(-1));
