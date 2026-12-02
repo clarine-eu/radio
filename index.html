@@ -106,7 +106,11 @@ const C=[
   {n:'DPG Media',a:DPG+'{id}/aac',m:DPG+'{id}/mp3',G:[
    {g:'Qmusic',c:'#d4001a',s:[['qmusic_be','Qmusic'],['foute_radio_be','Foute Radio','Q-Foute Radio'],['qbe_allstars','Allstars','Q-Allstars']]},
    {g:'Joe',c:'#0090d0',s:[['joe_fm','Joe'],['joe_80s_90s',"80's & 90's","Joe 80's & 90's"],['joe_gold','Gold','Joe Gold'],['joe_easy','Easy','Joe Easy'],['joe_lage_landen','Lage Landen','Joe Lage Landen'],['top2000','Top 2000','Joe Top 2000']]},
-   {g:'Willy',c:'#b8860b',s:[['willy_be','Willy'],['willy_be_class_x','Class X','Willy Class X']]}]}
+   {g:'Willy',c:'#b8860b',s:[['willy_be','Willy'],['willy_be_class_x','Class X','Willy Class X']]}]},
+  {n:'RTBF',a:'https://radio.rtbf.be/{id}/aac-128/me',m:'https://radio.rtbf.be/{id}/mp3-160/me',G:[
+   {g:'RTBF',c:'#0057b8',s:[['lapremiere','La Première'],['musiq3',"Musiq'3"],['tipik','Tipik']]},
+   {g:'Classic 21',c:'#c8102e',s:[['c21','Classic 21']]},
+   {g:'Classic 21 webradio',c:'#c8102e',m:'https://radio.rtbf.be/{id}/mp3-128/me',s:[['c21-60s',"60's",'Classic 21 – 60s',1],['c21-70s',"70's",'Classic 21 – 70s',1],['c21-80s',"80's Hits",'Classic 21 – 80s Hits',1],['c21-80nw',"80's New Wave",'Classic 21 – 80s New Wave',1],['c21-under','Underground','Classic 21 Underground',1]]}]}
  ]},
  {k:'nl',n:'Nederland',nets:[
   {n:'NPO',a:'https://icecast.omroep.nl/{id}-bb-aac',m:'https://icecast.omroep.nl/{id}-bb-mp3',G:[
@@ -116,7 +120,9 @@ const C=[
   {n:'Radio France',a:RF+'{id}-hifi.aac',m:RF+'{id}-midfi.mp3',G:[
    {g:'Info & cultuur',c:'#d8232a',s:[['franceinter','France Inter'],['franceinfo','franceinfo'],['franceculture','France Culture'],['francemusique','France Musique']]},
    {g:'FIP',c:'#e2007a',s:[['fip','FIP'],['fiprock','Rock','FIP Rock'],['fipjazz','Jazz','FIP Jazz'],['fipgroove','Groove','FIP Groove'],['fippop','Pop','FIP Pop'],['fipnouveautes','Nouveautés','FIP Nouveautés']]},
-   {g:"Mouv'",c:'#5b2d90',s:[['mouv',"Mouv'"]]}]}
+   {g:"Mouv'",c:'#5b2d90',s:[['mouv',"Mouv'"]]}]},
+  {n:'Privé',G:[
+   {g:'M Radio',c:'#e6007e',a:'https://mfm.ice.infomaniak.ch/mfm-64.aac',m:'https://mfm.ice.infomaniak.ch/mfm-128.mp3',s:[['mradio','M Radio']]}]}
  ]},
  {k:'de',n:'Duitsland',nets:[
   {n:'Deutschlandradio',a:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/high/aac/stream.aac',m:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/128/mp3/stream.mp3',G:[
@@ -126,7 +132,7 @@ const C=[
 ];
 const ALL=[];
 C.forEach(L=>L.nets.forEach(N=>N.G.forEach(g=>g.s.forEach(([id,label,full,mp3only])=>ALL.push({
-  key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:N.a,m:N.m})))));
+  key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:g.a||N.a,m:g.m||N.m})))));
 
 const $=id=>document.getElementById(id);
 const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt');
@@ -145,7 +151,7 @@ $('tabs').innerHTML=C.map(L=>`<button class="tab" data-tab="${L.k}" aria-label="
 function render(){
   const L=C.find(x=>x.k===tab);
   $('list').innerHTML=L.nets.length?L.nets.map(N=>(L.nets.length>1?`<h3 class="net">${N.n}</h3>`:'')+N.G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
-    g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}${mp3?'<small>alleen MP3</small>':''}</button>`).join('')
+    g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}${mp3?'<small>MP3</small>':''}</button>`).join('')
   }</div></section>`).join('')).join(''):'<p class="empty">Nog geen zenders hier.</p>';
 }
 render();
