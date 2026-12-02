@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radio">
+<meta name="theme-color" content="#14161c">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Radio</title>
+<style>
+:root{--bg:#14161c;--card:#1e2129;--line:#2c303b;--ink:#f4f1ea;--dim:#9aa0ad;--acc:#f07800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(150px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 4px}
+h1{font-size:30px;margin:0;letter-spacing:-.02em}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--dim);font:600 14px/1 inherit;padding:9px 12px;border-radius:8px;min-height:36px}
+.seg button.on{background:var(--line);color:var(--ink)}
+section{padding:10px 18px 4px}
+h2{font-size:13px;font-weight:600;color:var(--dim);margin:12px 0 8px;display:flex;align-items:center;gap:8px}
+h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{position:relative;border:0;text-align:left;background:var(--card);color:var(--ink);border-radius:14px;padding:14px 14px 14px 18px;min-height:64px;font:600 16px/1.2 inherit;overflow:hidden}
+.st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.st small{display:block;font-weight:400;font-size:13px;color:var(--dim);margin-top:4px}
+.st.on{background:var(--c);color:#fff}
+.st.on small{color:rgba(255,255,255,.85)}
+.st.on::before{background:rgba(255,255,255,.35)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(20,22,28,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+.row{display:flex;align-items:center;gap:14px}
+.pp{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--c,var(--acc));color:#fff;display:grid;place-items:center}
+.pp svg{width:26px;height:26px}
+.pp:disabled{opacity:.4}
+.now{flex:1;min-width:0}
+.now b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now span{font-size:13px;color:var(--dim)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e33;margin-right:6px;vertical-align:1px;animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+.tools{display:flex;gap:8px;margin-top:10px}
+.tools button{flex:1;border:0;background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;font:500 14px/1 inherit}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{width:40px;height:28px;border:0;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+@media(prefers-reduced-motion:reduce){.live{animation:none}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}section,header{max-width:900px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Radio</h1>
+  <div class="seg" role="group" aria-label="Formaat">
+    <button id="f-aac">AAC</button><button id="f-mp3">MP3</button>
+  </div>
+</header>
+<main id="list"></main>
+
+<div class="bar">
+  <div class="row">
+    <button class="pp" id="pp" aria-label="Afspelen" disabled></button>
+    <div class="now"><b id="nm">Kies een zender</b><span id="stt">—</span></div>
+    <div class="nav"><button id="prev" aria-label="Vorige zender">▲</button><button id="next" aria-label="Volgende zender">▼</button></div>
+  </div>
+  <div class="tools"><button id="sleep">Slaaptimer: uit</button></div>
+</div>
+
+<audio id="au" preload="none" playsinline></audio>
+
+<script>
+{
+const B='https://icecast.vrtcdn.be/';
+const G=[
+ {g:'Radio 1',c:'#2f6bf2',s:[['radio1','Radio 1'],['radio1_classics','Classics','Radio 1 Classics']]},
+ {g:'Radio 2',c:'#ef7300',s:[['ra2ant','Antwerpen','Radio 2 Antwerpen'],['ra2lim','Limburg','Radio 2 Limburg'],['ra2ovl','Oost-Vlaanderen','Radio 2 Oost-Vlaanderen'],['ra2vlb','Vlaams-Brabant','Radio 2 Vlaams-Brabant'],['ra2wvl','West-Vlaanderen','Radio 2 West-Vlaanderen'],['radio2_relax','Relax','Radio 2 Relax'],['radiobene','Radio Bene']]},
+ {g:'Klara',c:'#8a2f63',s:[['klara','Klara'],['klaracontinuo','Continuo','Klara Continuo']]},
+ {g:'Studio Brussel',c:'#e02a2a',s:[['stubru','Studio Brussel'],['stubru_tijdloze','De Tijdloze'],['stubru_bruut','Bruut','StuBru Bruut'],['stubru_dejarennul','De Jaren Nul','StuBru De Jaren Nul'],['stubru_tgs','Vuurland','StuBru Vuurland'],['stubru_untz','UNTZ','StuBru UNTZ']]},
+ {g:'MNM',c:'#c4168a',s:[['mnm','MNM'],['mnm_hits','MNM Hits']]},
+ {g:'Ketnet',c:'#1f9d55',s:[['ketnetradio','Ketnet Hits']]},
+ {g:'VRT NWS',c:'#5b6270',s:[['vrtnws','VRT NWS',null,1]]}
+];
+const ALL=[];
+G.forEach(g=>g.s.forEach(([id,label,full,mp3only])=>ALL.push({id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g})));
+
+const $=id=>document.getElementById(id);
+const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+ load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>'};
+
+let fmt=store.get('fmt')==='mp3'?'mp3':'aac';
+let cur=ALL.find(s=>s.id===store.get('st'))||null;
+let used=null,fellBack=false,wantPlay=false,sleepT=null,sleepEnd=0,sleepTick=null;
+
+$('list').innerHTML=G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
+  g.s.map(([id,label,full,mp3])=>`<button class="st" data-id="${id}">${label}${mp3?'<small>alleen MP3</small>':''}</button>`).join('')
+}</div></section>`).join('');
+
+const url=(s,f)=>B+s.id+((f==='aac'&&!s.mp3only)?'.aac':'-high.mp3');
+
+function ui(state){
+  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.id===cur.id));
+  $('f-aac').classList.toggle('on',fmt==='aac');$('f-mp3').classList.toggle('on',fmt==='mp3');
+  pp.disabled=!cur;
+  if(cur){document.querySelector('.bar').style.setProperty('--c',cur.c);nm.textContent=cur.full}
+  const map={idle:['play','Afspelen',cur?'Tik op ▶ om te luisteren':'—'],
+    load:['load','Stoppen','Verbinden…'],buf:['load','Stoppen','Bufferen…'],
+    live:['stop','Stoppen',null],err:['play','Opnieuw proberen','Stream niet bereikbaar — tik om opnieuw te proberen']};
+  const [ic,lab,txt]=map[state||'idle'];
+  pp.innerHTML=IC[ic];pp.setAttribute('aria-label',lab);
+  if(state==='live'){stt.innerHTML='<span class="live"></span>Live · '+(used||'').toUpperCase()}
+  else stt.textContent=txt;
+}
+
+function meta(){
+  if(!('mediaSession' in navigator)||!cur)return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.full,artist:'VRT · live',album:cur.g,
+    artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
+}
+
+function start(){
+  if(!cur)return;
+  wantPlay=true;
+  used=(fmt==='aac'&&!cur.mp3only)?'aac':'mp3';
+  au.src=url(cur,used);
+  ui('load');meta();
+  const p=au.play();
+  if(p)p.catch(()=>{if(wantPlay&&au.paused)ui('idle')});
+}
+function stop(){
+  wantPlay=false;
+  au.pause();au.removeAttribute('src');au.load();
+  ui('idle');
+}
+function pick(s){
+  cur=s;fellBack=false;store.set('st',s.id);start();
+}
+function step(d){
+  const i=cur?ALL.indexOf(cur):-1;
+  pick(ALL[(i+d+ALL.length)%ALL.length]);
+}
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('.st');if(!b)return;
+  const s=ALL.find(x=>x.id===b.dataset.id);
+  if(cur===s&&wantPlay)stop();else pick(s);
+});
+pp.addEventListener('click',()=>{wantPlay?stop():(fellBack=false,start())});
+$('prev').addEventListener('click',()=>step(-1));
+$('next').addEventListener('click',()=>step(1));
+['aac','mp3'].forEach(f=>$('f-'+f).addEventListener('click',()=>{
+  if(fmt===f)return;fmt=f;store.set('fmt',f);fellBack=false;
+  if(wantPlay)start();else ui('idle');
+}));
+
+au.addEventListener('playing',()=>ui('live'));
+au.addEventListener('waiting',()=>{if(wantPlay)ui('buf')});
+au.addEventListener('stalled',()=>{if(wantPlay&&au.readyState<3)ui('buf')});
+au.addEventListener('pause',()=>{if(wantPlay&&au.getAttribute('src')){wantPlay=false;ui('idle')}});
+au.addEventListener('error',()=>{
+  if(!au.getAttribute('src')||!wantPlay)return;
+  if(used==='aac'&&!fellBack){fellBack=true;used='mp3';au.src=url(cur,'mp3');ui('load');au.play().catch(()=>{});return}
+  wantPlay=false;ui('err');
+});
+
+if('mediaSession' in navigator){
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>start());h('pause',()=>stop());h('stop',()=>stop());
+  h('previoustrack',()=>step(-1));h('nexttrack',()=>step(1));
+}
+
+const SL=[0,15,30,60,90];let si=0;
+function sleepLabel(){
+  const b=$('sleep');
+  if(!sleepEnd){b.textContent='Slaaptimer: uit';return}
+  const m=Math.max(1,Math.ceil((sleepEnd-Date.now())/60000));
+  b.textContent='Slaaptimer: nog '+m+' min';
+}
+$('sleep').addEventListener('click',()=>{
+  si=(si+1)%SL.length;clearTimeout(sleepT);clearInterval(sleepTick);sleepEnd=0;
+  if(SL[si]){sleepEnd=Date.now()+SL[si]*60000;
+    sleepT=setTimeout(()=>{stop();sleepEnd=0;si=0;clearInterval(sleepTick);sleepLabel()},SL[si]*60000);
+    sleepTick=setInterval(sleepLabel,15000)}
+  sleepLabel();
+});
+
+ui('idle');
+}
+</script>
+</body>
+</html>
