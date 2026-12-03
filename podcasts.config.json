@@ -1,11 +1,11 @@
 {
-  "_uitleg": "Lijst van podcasts voor het tabblad Podcasts. Per podcast: 'feed' (RSS-adres) of 'apple' (Apple Podcasts-id, de GitHub Action zoekt dan zelf de feed op). 'k' = land (be/nl), 'c' = kleur. Na een wijziging werkt de Action podcasts.json vanzelf bij.",
+  "_uitleg": "Lijst van podcasts voor het tabblad Podcasts. Per podcast: 'feed' (RSS-adres) of 'apple' (Apple Podcasts-id, de GitHub Action zoekt dan zelf de feed op). 'k' = land (be/nl), 'c' = kleur, 'reeks': true = afgeronde reeks, afleveringen van oud naar nieuw. Na een wijziging werkt de Action podcasts.json vanzelf bij.",
   "shows": [
     {"id": "kwartier",    "k": "be", "title": "Het Kwartier",               "by": "VRT NWS",        "c": "#5b6270", "feed": "https://podcasts.vrt.be/v1/program-55f7d28c-af40-43ca-884d-980d5e96212e"},
     {"id": "nieuwefeiten","k": "be", "title": "Nieuwe Feiten",              "by": "Radio 1",        "c": "#2f6bf2", "feed": "https://podcasts.vrt.be/v1/program-46d854c4-7bc8-49c0-b7bd-d43c6d5ce122"},
     {"id": "sporzakoers", "k": "be", "title": "Sporza Koers",               "by": "Sporza",         "c": "#1f9d55", "apple": "1598101482"},
-    {"id": "bourgondiers","k": "be", "title": "De Bourgondiërs",            "by": "Klara · Bart Van Loo", "c": "#8a2f63", "feed": "https://podcasts.vrt.be/v1/program-18816799-4b3d-41c1-b295-322ca8ae5260"},
-    {"id": "vorstinnen",  "k": "be", "title": "De vorstinnen van Vlaanderen","by": "Klara & UGent", "c": "#8a2f63", "feed": "https://podcasts.vrt.be/v1/program-2ae1b36b-e087-4a70-bf1a-a9f78e426737"},
+    {"id": "bourgondiers","k": "be", "title": "De Bourgondiërs",            "by": "Klara · Bart Van Loo", "c": "#8a2f63", "reeks": true, "feed": "https://podcasts.vrt.be/v1/program-18816799-4b3d-41c1-b295-322ca8ae5260"},
+    {"id": "vorstinnen",  "k": "be", "title": "De vorstinnen van Vlaanderen","by": "Klara & UGent", "c": "#8a2f63", "reeks": true, "feed": "https://podcasts.vrt.be/v1/program-2ae1b36b-e087-4a70-bf1a-a9f78e426737"},
     {"id": "dedag",       "k": "nl", "title": "De Dag",                     "by": "NOS",            "c": "#e4002b", "apple": "1339219119"},
     {"id": "hetoog",      "k": "nl", "title": "Met het Oog op Morgen",      "by": "NPO Radio 1 / NOS", "c": "#ff6d00", "feed": "https://podcast.npo.nl/feed/met-het-oog-op-morgen.xml"},
     {"id": "indewaaier",  "k": "nl", "title": "In De Waaier",               "by": "Thijs Zonneveld & Hidde van Warmerdam", "c": "#f0a500", "feed": "https://www.omnycontent.com/d/playlist/61ee9ca4-a1b2-4660-9651-b2b70035edf5/d493e981-3a62-4494-adad-b2f8007f2d48/e2dc115a-ec6c-42d0-b658-b2f8007f2d58/podcast.rss"}

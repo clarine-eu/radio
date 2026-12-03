@@ -80,7 +80,7 @@ def parse(xml):
             "m": enc.get("type") or "",
         })
     eps.sort(key=lambda e: e["d"], reverse=True)
-    return img, eps[:MAX_EPS]
+    return img, eps
 
 
 def main():
@@ -99,16 +99,18 @@ def main():
         try:
             url = feed_url(show)
             img, eps = parse(get(url))
+            if show.get("reeks"):  # afgeronde reeks: vanaf aflevering 1
+                eps = sorted(eps, key=lambda e: e["d"])
             if not eps:
                 raise ValueError("geen afleveringen met audio")
-            shows.append({**base, "img": img, "eps": eps})
+            shows.append({**base, "reeks": bool(show.get("reeks")), "img": img, "eps": eps[:MAX_EPS]})
             print(f"ok   {show['id']}: {len(eps)} afleveringen")
         except Exception as e:  # noqa: BLE001
             errors += 1
             print(f"FOUT {show['id']}: {e}", file=sys.stderr)
             prev = old.get(show["id"])
             if prev:
-                shows.append({**base, "img": prev.get("img", ""), "eps": prev.get("eps", [])})
+                shows.append({**base, "reeks": bool(show.get("reeks")), "img": prev.get("img", ""), "eps": prev.get("eps", [])})
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"shows": shows}, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")

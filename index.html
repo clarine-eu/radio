@@ -200,7 +200,7 @@ function renderPods(){
   return ks.map(k=>`<h3 class="net">${esc(LAND[k]||k)}</h3><section><div class="plist">${
     PODS.filter(s=>s.k===k).map(sh=>{
       const i=PODS.indexOf(sh),open=openShow===sh.id,e0=sh.eps[0];
-      return `<div style="--c:${esc(sh.c)}"><button class="st show${open?' open':''}" data-show="${i}">${esc(sh.title)}<small>${esc(sh.by)}${e0?' · laatste: '+esc(dFmt(e0.d)):''}</small></button>${
+      return `<div style="--c:${esc(sh.c)}"><button class="st show${open?' open':''}" data-show="${i}">${esc(sh.title)}<small>${esc(sh.by)}${sh.reeks?' · reeks, '+sh.eps.length+' afl.':(e0?' · laatste: '+esc(dFmt(e0.d)):'')}</small></button>${
         open?`<div class="eps">${sh.eps.map((e,j)=>{
           const p=+store.get(posKey(e.u))||0,pct=e.s&&p?Math.min(100,p/e.s*100):0;
           return `<button class="ep" data-ep="${i}:${j}" data-key="${esc('pod:'+e.u)}">${esc(e.t)}<small>${esc([dFmt(e.d),durFmt(e.s),p>5?'nog '+durFmt(Math.max(60,(e.s||0)-p)):''].filter(Boolean).join(' · '))}</small>${pct?`<i style="width:${pct.toFixed(1)}%"></i>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')
