@@ -3,6 +3,7 @@
   "shows": [
     {"id": "kwartier",    "k": "be", "title": "Het Kwartier",               "by": "VRT NWS",        "c": "#5b6270", "feed": "https://podcasts.vrt.be/v1/program-55f7d28c-af40-43ca-884d-980d5e96212e"},
     {"id": "nieuwefeiten","k": "be", "title": "Nieuwe Feiten",              "by": "Radio 1",        "c": "#2f6bf2", "feed": "https://podcasts.vrt.be/v1/program-46d854c4-7bc8-49c0-b7bd-d43c6d5ce122"},
+    {"id": "verrekijkers","k": "be", "title": "De verrekijkers",            "by": "Radio 1 & VRT NWS · Kobe Ilsen en Björn Soenens", "c": "#1d4ea3", "feed": "https://podcasts.vrt.be/v1/program-e842a371-81e1-4e6e-b65b-52992b7a6162"},
     {"id": "sporzakoers", "k": "be", "title": "Sporza Koers",               "by": "Sporza",         "c": "#1f9d55", "apple": "1598101482"},
     {"id": "bourgondiers","k": "be", "title": "De Bourgondiërs",            "by": "Klara · Bart Van Loo", "c": "#8a2f63", "reeks": true, "feed": "https://podcasts.vrt.be/v1/program-18816799-4b3d-41c1-b295-322ca8ae5260"},
     {"id": "vorstinnen",  "k": "be", "title": "De vorstinnen van Vlaanderen","by": "Klara & UGent", "c": "#8a2f63", "reeks": true, "feed": "https://podcasts.vrt.be/v1/program-2ae1b36b-e087-4a70-bf1a-a9f78e426737"},
