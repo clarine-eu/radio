@@ -134,8 +134,11 @@ const C=[
  {k:'de',n:'Duitsland',nets:[
   {n:'Deutschlandradio',a:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/high/aac/stream.aac',m:'https://st0{id}.sslstream.dlf.de/dlf/0{id}/128/mp3/stream.mp3',G:[
    {g:'Deutschlandfunk',c:'#1f5fa8',s:[['1','Deutschlandfunk'],['2','Kultur','Deutschlandfunk Kultur'],['3','Nova','Deutschlandfunk Nova']]}]},
-  {n:'WDR',m:'https://wdr-{id}-live.icecastssl.wdr.de/wdr/{id}/live/mp3/128/stream.mp3',G:[
-   {g:'WDR',c:'#0a5aa6',s:[['1live','1LIVE','1LIVE (WDR)',1],['wdr2','WDR 2',null,1,'https://wdr-wdr2-rheinruhr.icecastssl.wdr.de/wdr/wdr2/rheinruhr/mp3/128/stream.mp3'],['wdr3','WDR 3',null,1,'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3'],['wdr4','WDR 4',null,1],['wdr5','WDR 5',null,1]]}]}
+  {n:'ARD',m:'https://wdr-{id}-live.icecastssl.wdr.de/wdr/{id}/live/mp3/128/stream.mp3',G:[
+   {g:'WDR',c:'#0a5aa6',s:[['1live','1LIVE','1LIVE (WDR)',1],['wdr2','WDR 2',null,1,'https://wdr-wdr2-rheinruhr.icecastssl.wdr.de/wdr/wdr2/rheinruhr/mp3/128/stream.mp3'],['wdr3','WDR 3',null,1,'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3'],['wdr4','WDR 4',null,1],['wdr5','WDR 5',null,1]]},
+   {g:'SWR',c:'#00a0a0',s:[['swr3','SWR3',null,1,'https://liveradio.swr.de/sw282p3/swr3/play.mp3']]},
+   {g:'NDR',c:'#0c4da2',s:[['ndr2','NDR 2',null,1,'https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3']]},
+   {g:'BR',c:'#e2000f',s:[['bayern3','Bayern 3',null,1,'https://dispatcher.rndfnk.com/br/br3/live/mp3/mid']]}]}
  ]},
  {k:'xx',n:'Overige',nets:[]}
 ];
@@ -160,7 +163,7 @@ $('tabs').innerHTML=C.map(L=>`<button class="tab" data-tab="${L.k}" aria-label="
 function render(){
   const L=C.find(x=>x.k===tab);
   $('list').innerHTML=L.nets.length?L.nets.map(N=>(L.nets.length>1?`<h3 class="net">${N.n}</h3>`:'')+N.G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
-    g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}${mp3?'<small>MP3</small>':''}</button>`).join('')
+    g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}</button>`).join('')
   }</div></section>`).join('')).join(''):'<p class="empty">Nog geen zenders hier.</p>';
 }
 render();
