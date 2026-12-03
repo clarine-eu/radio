@@ -50,8 +50,8 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tools button{flex:1;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);border-radius:10px;min-height:40px;font:500 14px/1 inherit}
 .nav{display:flex;flex-direction:column;gap:6px}
 .nav button{width:40px;height:28px;border:0;border-radius:8px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:14px}
-.tabs{display:flex;gap:6px;padding:8px 18px 2px}
-.tab{position:relative;flex:1;min-width:0;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--dim);border-radius:12px;padding:9px 2px 7px;font:600 11px/1.2 inherit;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tabs{display:flex;gap:5px;padding:8px 12px 2px}
+.tab{position:relative;flex:1;min-width:0;border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--dim);border-radius:12px;padding:9px 1px 7px;font:600 10px/1.2 inherit;letter-spacing:-.015em;display:flex;flex-direction:column;align-items:center;gap:5px}
 .tab svg{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(60,70,55,.18)}
 .tab svg.globe{box-shadow:none}
 .tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -59,6 +59,17 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tab.has::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .net{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0;padding:20px 18px 0;opacity:.75}
 .empty{padding:40px 18px;text-align:center;color:var(--dim)}
+.plist{display:flex;flex-direction:column;gap:10px}
+.show{width:100%;padding-right:40px}
+.show::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--dim);transition:transform .2s}
+.show.open::after{transform:translateY(-50%) rotate(90deg)}
+.eps{display:flex;flex-direction:column;gap:6px;margin:-2px 0 6px 10px}
+.ep{position:relative;border:0;text-align:left;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:10px 12px 12px;color:var(--ink);font:500 15px/1.3 inherit;overflow:hidden}
+.ep small{display:block;color:var(--dim);font-size:12px;margin-top:3px;font-weight:400}
+.ep.on{box-shadow:inset 0 0 0 2px var(--c)}
+.ep i{position:absolute;left:0;bottom:0;height:3px;background:var(--c);opacity:.7}
+#seek{width:100%;margin:10px 0 0;accent-color:var(--c,var(--sage))}
+#seek[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.live{animation:none}}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}section,header,.tabs,.net,.empty{max-width:900px;margin:0 auto}}
 </style>
@@ -79,6 +90,7 @@ h2 i{width:10px;height:10px;border-radius:50%;background:var(--c)}
     <div class="now"><b id="nm">Kies een zender</b><span id="stt">—</span></div>
     <div class="nav"><button id="prev" aria-label="Vorige zender">▲</button><button id="next" aria-label="Volgende zender">▼</button></div>
   </div>
+  <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Positie in aflevering" hidden>
   <div class="tools"><button id="sleep">Slaaptimer: uit</button></div>
 </div>
 
@@ -91,7 +103,8 @@ const FL={
  nl:'<svg viewBox="0 0 3 2"><rect width="3" height=".67" fill="#AE1C28"/><rect y=".66" width="3" height=".68" fill="#fff"/><rect y="1.33" width="3" height=".67" fill="#21468B"/></svg>',
  fr:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>',
  de:'<svg viewBox="0 0 3 2"><rect width="3" height=".67" fill="#111"/><rect y=".66" width="3" height=".68" fill="#DD0000"/><rect y="1.33" width="3" height=".67" fill="#FFCE00"/></svg>',
- xx:'<svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>'
+ xx:'<svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
+ pod:'<svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>'
 };
 const DPG='https://streams.radio.dpgmedia.cloud/redirect/';
 const RF='https://icecast.radiofrance.fr/';
@@ -147,20 +160,56 @@ C.forEach(L=>L.nets.forEach(N=>N.G.forEach(g=>g.s.forEach(([id,label,full,mp3onl
   key:L.k+':'+id,id,label,full:full||label,mp3only:!!mp3only,c:g.c,g:g.g,net:N.n,k:L.k,a:g.a||N.a,m:mu||g.m||N.m})))));
 
 const $=id=>document.getElementById(id);
-const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt');
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const au=$('au'),pp=$('pp'),nm=$('nm'),stt=$('stt'),seek=$('seek');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>',
  load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>'};
+
+// Tabbladen: landen + Podcasts
+const TABS=[...C.map(L=>({k:L.k,n:L.n})),{k:'pod',n:'Podcasts'}];
+const LAND={be:'België',nl:'Nederland',fr:'Frankrijk',de:'Duitsland',xx:'Overige'};
 
 let fmt=store.get('fmt')==='mp3'?'mp3':'aac';
 let sk=store.get('st');if(sk&&sk.indexOf(':')<0)sk='be:'+sk; // oude opslag: alleen VRT-id
 let cur=ALL.find(s=>s.key===sk)||null;
-let tab=cur?cur.k:(C.some(L=>L.k===store.get('tab'))?store.get('tab'):'be');
+if(!cur&&sk&&sk.indexOf('pod:')===0){try{const p=JSON.parse(store.get('podcur'));if(p&&p.u)cur=p}catch(e){}}
+let tab=cur?cur.k:(TABS.some(L=>L.k===store.get('tab'))?store.get('tab'):'be');
 let used=null,fellBack=false,wantPlay=false,sleepT=null,sleepEnd=0,sleepTick=null;
 
-$('tabs').innerHTML=C.map(L=>`<button class="tab" data-tab="${L.k}" aria-label="${L.n}">${FL[L.k]}<span>${L.n}</span></button>`).join('');
+// ---- Podcasts (podcasts.json wordt door een GitHub Action bijgewerkt) ----
+let PODS=null,podErr=false,podLoading=false,openShow=store.get('openshow')||'';
+const posKey=u=>'pos:'+u;
+function loadPods(){
+  if(podLoading)return;podLoading=true;
+  fetch('podcasts.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})
+   .then(j=>{PODS=j.shows||[];podErr=false}).catch(()=>{podErr=true})
+   .finally(()=>{podLoading=false;if(tab==='pod'){render();ui(last)}});
+}
+const dFmt=iso=>{if(!iso)return'';const d=new Date(iso),n=new Date();
+  return d.toLocaleDateString('nl-BE',d.getFullYear()===n.getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})};
+const durFmt=s=>{if(!s)return'';const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' u '+String(m%60).padStart(2,'0')};
+const tFmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+function epObj(sh,e){return{pod:true,key:'pod:'+e.u,k:'pod',u:e.u,c:sh.c,full:e.t,net:sh.title,g:sh.by,img:sh.img||'',sid:sh.id,dur:e.s||0}}
+function renderPods(){
+  if(!PODS){if(!podLoading)loadPods();return podErr?'<p class="empty">Podcasts konden niet geladen worden. Controleer je verbinding.</p>':'<p class="empty">Podcasts laden…</p>'}
+  if(!PODS.length)return '<p class="empty">Nog geen podcasts beschikbaar.</p>';
+  const ks=[...new Set(PODS.map(s=>s.k))];
+  return ks.map(k=>`<h3 class="net">${esc(LAND[k]||k)}</h3><section><div class="plist">${
+    PODS.filter(s=>s.k===k).map(sh=>{
+      const i=PODS.indexOf(sh),open=openShow===sh.id,e0=sh.eps[0];
+      return `<div style="--c:${esc(sh.c)}"><button class="st show${open?' open':''}" data-show="${i}">${esc(sh.title)}<small>${esc(sh.by)}${e0?' · laatste: '+esc(dFmt(e0.d)):''}</small></button>${
+        open?`<div class="eps">${sh.eps.map((e,j)=>{
+          const p=+store.get(posKey(e.u))||0,pct=e.s&&p?Math.min(100,p/e.s*100):0;
+          return `<button class="ep" data-ep="${i}:${j}" data-key="${esc('pod:'+e.u)}">${esc(e.t)}<small>${esc([dFmt(e.d),durFmt(e.s),p>5?'nog '+durFmt(Math.max(60,(e.s||0)-p)):''].filter(Boolean).join(' · '))}</small>${pct?`<i style="width:${pct.toFixed(1)}%"></i>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')
+  }</div></section>`).join('');
+}
+
+$('tabs').innerHTML=TABS.map(L=>`<button class="tab" data-tab="${L.k}" aria-label="${L.n}">${FL[L.k]}<span>${L.n}</span></button>`).join('');
 function render(){
+  if(tab==='pod'){$('list').innerHTML=renderPods();return}
   const L=C.find(x=>x.k===tab);
   $('list').innerHTML=L.nets.length?L.nets.map(N=>(L.nets.length>1?`<h3 class="net">${N.n}</h3>`:'')+N.G.map(g=>`<section style="--c:${g.c}"><h2><i></i>${g.g}</h2><div class="grid">${
     g.s.map(([id,label,full,mp3])=>`<button class="st" data-k="${L.k}:${id}">${label}</button>`).join('')
@@ -168,58 +217,108 @@ function render(){
 }
 render();
 
-const url=(s,f)=>((f==='aac'&&!s.mp3only)?s.a:s.m).split('{id}').join(s.id);
+const url=(s,f)=>s.pod?s.u:((f==='aac'&&!s.mp3only)?s.a:s.m).split('{id}').join(s.id);
 
 let last='idle';
+function podTime(){
+  const d=isFinite(au.duration)&&au.duration>0?au.duration:(cur&&cur.dur)||0;
+  return tFmt(au.currentTime)+(d?' / '+tFmt(d):'');
+}
 function ui(state){
   last=state=state||'idle';
-  document.querySelectorAll('.st').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.k===cur.key));
+  const pod=!!(cur&&cur.pod);
+  document.querySelectorAll('.st[data-k]').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.k===cur.key));
+  document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.key===cur.key));
   document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.classList.toggle('has',!!cur&&cur.k===b.dataset.tab&&b.dataset.tab!==tab)});
   $('f-aac').classList.toggle('on',fmt==='aac');$('f-mp3').classList.toggle('on',fmt==='mp3');
   pp.disabled=!cur;
   if(cur){document.querySelector('.bar').style.setProperty('--c',cur.c);nm.textContent=cur.full}
-  const map={idle:['play','Afspelen',cur?'Tik op ▶ om te luisteren':'—'],
+  $('prev').textContent=pod?'−15':'▲';$('prev').setAttribute('aria-label',pod?'15 seconden terug':'Vorige zender');
+  $('next').textContent=pod?'+30':'▼';$('next').setAttribute('aria-label',pod?'30 seconden vooruit':'Volgende zender');
+  seek.hidden=!pod;
+  const map={idle:['play','Afspelen',pod?(au.currentTime>1?'Gepauzeerd · '+podTime():cur.net):(cur?'Tik op ▶ om te luisteren':'—')],
     load:['load','Stoppen','Verbinden…'],buf:['load','Stoppen','Bufferen…'],
-    live:['stop','Stoppen',null],err:['play','Opnieuw proberen','Stream niet bereikbaar — tik om opnieuw te proberen']};
+    live:[pod?'pause':'stop',pod?'Pauzeren':'Stoppen',null],err:['play','Opnieuw proberen',pod?'Aflevering niet bereikbaar — tik om opnieuw te proberen':'Stream niet bereikbaar — tik om opnieuw te proberen']};
   const [ic,lab,txt]=map[state||'idle'];
   pp.innerHTML=IC[ic];pp.setAttribute('aria-label',lab);
-  if(state==='live'){stt.innerHTML='<span class="live"></span>Live · '+(used||'').toUpperCase()}
+  if(state==='live')stt.innerHTML=pod?esc(cur.net)+' · '+podTime():'<span class="live"></span>Live · '+(used||'').toUpperCase();
   else stt.textContent=txt;
 }
 
 function meta(){
   if(!('mediaSession' in navigator)||!cur)return;
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.full,artist:cur.net+' · live',album:cur.g,
-    artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
+  const art=cur.img?[{src:cur.img,sizes:'512x512'}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}];
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.full,artist:cur.pod?cur.net:cur.net+' · live',album:cur.g,artwork:art})}catch(e){}
+  // Spoelknoppen alleen voor podcasts; bij radio toont iOS dan vorige/volgende zender
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h('seekbackward',cur.pod?d=>skip(-((d&&d.seekOffset)||15)):null);
+  h('seekforward',cur.pod?d=>skip((d&&d.seekOffset)||30):null);
+  h('seekto',cur.pod?d=>{if(d&&isFinite(d.seekTime)){au.currentTime=d.seekTime;savePos();posState()}}:null);
+}
+function posState(){
+  if(!cur||!cur.pod||!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState)return;
+  if(!isFinite(au.duration)||!(au.duration>0))return;
+  try{navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate||1,position:Math.min(au.currentTime,au.duration)})}catch(e){}
+}
+function savePos(){
+  if(!cur||!cur.pod)return;
+  const d=au.duration,t=au.currentTime;
+  if(isFinite(d)&&d>0&&t>d-20)store.del(posKey(cur.u));else if(t>5)store.set(posKey(cur.u),Math.floor(t));
 }
 
 function start(){
   if(!cur)return;
   wantPlay=true;
-  used=(fmt==='aac'&&!cur.mp3only)?'aac':'mp3';
-  au.src=url(cur,used);
+  if(cur.pod){
+    used='pod';
+    if(au.getAttribute('src')!==cur.u){
+      au.src=cur.u;
+      const p=+store.get(posKey(cur.u))||0;
+      if(p>5)au.addEventListener('loadedmetadata',()=>{try{au.currentTime=p}catch(e){}},{once:true});
+    }
+  }else{
+    used=(fmt==='aac'&&!cur.mp3only)?'aac':'mp3';
+    au.src=url(cur,used);
+  }
   ui('load');meta();
   const p=au.play();
-  if(p)p.catch(()=>{if(wantPlay&&au.paused)ui('idle')});
+  if(p)p.catch(()=>{if(wantPlay&&au.paused){wantPlay=false;ui('idle')}});
 }
 function stop(){
   wantPlay=false;
+  if(cur&&cur.pod){au.pause();savePos();ui('idle');return}  // podcast: pauzeren, positie bewaren
   au.pause();au.removeAttribute('src');au.load();
   ui('idle');
 }
 function pick(s){
+  if(cur&&cur.pod)savePos();
   cur=s;fellBack=false;store.set('st',s.key);
+  if(s.pod)store.set('podcur',JSON.stringify(s));
   if(s.k!==tab){tab=s.k;store.set('tab',tab);render()}
   start();
 }
+function skip(d){
+  if(!cur||!cur.pod||!au.getAttribute('src'))return;
+  const max=isFinite(au.duration)?au.duration:Infinity;
+  au.currentTime=Math.max(0,Math.min(max-1,au.currentTime+d));savePos();posState();
+}
 function step(d){
+  if(cur&&cur.pod){skip(d<0?-15:30);return}
   const L=ALL.filter(s=>s.k===(cur?cur.k:tab));if(!L.length)return;
   const i=cur?L.indexOf(cur):-1;
   pick(L[(i+d+L.length)%L.length]);
 }
 
 $('list').addEventListener('click',e=>{
-  const b=e.target.closest('.st');if(!b)return;
+  const sh=e.target.closest('.show');
+  if(sh){const s=PODS[+sh.dataset.show];openShow=openShow===s.id?'':s.id;store.set('openshow',openShow);render();ui(last);return}
+  const ep=e.target.closest('.ep');
+  if(ep){
+    const [i,j]=ep.dataset.ep.split(':').map(Number),sho=PODS[i],o=epObj(sho,sho.eps[j]);
+    if(cur&&cur.key===o.key){wantPlay?stop():start()}else pick(o);
+    return;
+  }
+  const b=e.target.closest('.st[data-k]');if(!b)return;
   const s=ALL.find(x=>x.key===b.dataset.k);
   if(cur===s&&wantPlay)stop();else pick(s);
 });
@@ -232,24 +331,38 @@ $('prev').addEventListener('click',()=>step(-1));
 $('next').addEventListener('click',()=>step(1));
 ['aac','mp3'].forEach(f=>$('f-'+f).addEventListener('click',()=>{
   if(fmt===f)return;fmt=f;store.set('fmt',f);fellBack=false;
-  if(wantPlay)start();else ui('idle');
+  if(wantPlay&&!(cur&&cur.pod))start();else ui(last);
 }));
 
-au.addEventListener('playing',()=>ui('live'));
+let seeking=false,lastSave=0;
+seek.addEventListener('input',()=>{seeking=true;if(isFinite(au.duration))stt.textContent=tFmt(seek.value/1000*au.duration)+' / '+tFmt(au.duration)});
+seek.addEventListener('change',()=>{seeking=false;if(isFinite(au.duration)&&au.duration>0){au.currentTime=seek.value/1000*au.duration;savePos();posState()}ui(last)});
+au.addEventListener('timeupdate',()=>{
+  if(!cur||!cur.pod)return;
+  if(!seeking&&isFinite(au.duration)&&au.duration>0)seek.value=Math.round(au.currentTime/au.duration*1000);
+  if(last==='live'&&!seeking)stt.innerHTML=esc(cur.net)+' · '+podTime();
+  const n=Date.now();if(n-lastSave>5000){lastSave=n;savePos();posState()}
+});
+au.addEventListener('loadedmetadata',posState);
+au.addEventListener('ended',()=>{if(cur&&cur.pod){store.del(posKey(cur.u));wantPlay=false;ui('idle');if(tab==='pod')render()}});
+
+au.addEventListener('playing',()=>{ui('live');posState()});
 au.addEventListener('waiting',()=>{if(wantPlay)ui('buf')});
 au.addEventListener('stalled',()=>{if(wantPlay&&au.readyState<3)ui('buf')});
-au.addEventListener('pause',()=>{if(wantPlay&&au.getAttribute('src')){wantPlay=false;ui('idle')}});
+au.addEventListener('pause',()=>{if(wantPlay&&au.getAttribute('src')){wantPlay=false;savePos();ui('idle')}});
 au.addEventListener('error',()=>{
   if(!au.getAttribute('src')||!wantPlay)return;
   if(used==='aac'&&!fellBack){fellBack=true;used='mp3';au.src=url(cur,'mp3');ui('load');au.play().catch(()=>{});return}
   wantPlay=false;ui('err');
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos()});
 
 if('mediaSession' in navigator){
   const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h('play',()=>start());h('pause',()=>stop());h('stop',()=>stop());
   h('previoustrack',()=>step(-1));h('nexttrack',()=>step(1));
 }
+if(tab==='pod'&&!PODS)loadPods();
 
 const SL=[0,15,30,60,90];let si=0;
 function sleepLabel(){
